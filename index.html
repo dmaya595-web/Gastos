@@ -174,7 +174,10 @@ tr.clic{cursor:pointer}
 tr.clic:hover td:first-child{text-decoration:underline}
 
 nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-nav.bottom div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.bottom div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+nav.bottom button{font-size:.66rem!important;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.saldo{font-family:var(--display);font-weight:600;font-size:1.6rem;line-height:1.2;text-wrap:balance}
+.compbox{display:flex;flex-direction:column;gap:10px;background:var(--bg);border-radius:12px;padding:12px}
 nav.bottom button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:.7rem;font-weight:600;color:var(--muted);border-radius:12px}
 nav.bottom svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.bottom button[aria-current="page"]{color:var(--green-d);background:var(--green-s)}
@@ -242,6 +245,15 @@ nav.bottom button[aria-current="page"]{color:var(--green-d);background:var(--gre
           <div class="fila">
             <label class="campo"><span class="label">Lugar o concepto</span><input id="g-lugar" list="dl-lugares" maxlength="80" placeholder="Ej. Villa de Patos" autocomplete="off"></label>
             <label class="campo"><span class="label">Nota</span><input id="g-nota" maxlength="140" placeholder="Opcional" autocomplete="off"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="g-comp"> <span id="g-compl">Compartido</span></label>
+          <div class="compbox" id="g-compbox" hidden>
+            <span class="muted" id="g-compt">Lo pagaste tú. ¿Cómo se divide?</span>
+            <div class="chips" role="radiogroup" aria-label="Cómo se divide">
+              <label class="chip"><input type="radio" name="g-div" id="g-div-t" value="todo" checked><span id="g-div-tl">Todo del otro</span></label>
+              <label class="chip"><input type="radio" name="g-div" id="g-div-m" value="monto"><span id="g-div-ml">Pone una parte</span></label>
+              <label class="chip"><input type="radio" name="g-div" id="g-div-h" value="mitad"><span>Mitad y mitad</span></label></div>
+            <label class="campo" id="g-partebox" hidden><span class="label" id="g-partel">¿Cuánto pone?</span><input id="g-parte" inputmode="decimal" autocomplete="off"></label>
           </div>
           <div class="acciones"><button class="btn" type="submit" id="g-guardar">Guardar gasto</button><button class="btn sec" type="button" id="g-cancelar" data-a="cancelG" hidden>Cancelar</button><button class="btn peligro" type="button" id="g-borrar" data-a="delG" hidden>Eliminar</button></div>
         </form>
@@ -408,6 +420,55 @@ nav.bottom button[aria-current="page"]{color:var(--green-d);background:var(--gre
     </div>
   </section>
 
+  <!-- COMPARTIDOS -->
+  <section id="v-compartidos" hidden>
+    <div class="grid2">
+      <div class="stack">
+        <div class="panel" id="s-saldo"></div>
+        <div class="panel">
+          <div class="seg"><button type="button" data-a="sub" data-v="compartidos" data-s="gasto">Gasto compartido</button><button type="button" data-a="sub" data-v="compartidos" data-s="pago">Pago</button></div>
+          <form id="cgForm" class="f" novalidate>
+            <h2 id="cg-titulo" style="margin:0">Nuevo gasto compartido</h2>
+            <div class="campo"><label class="label" for="cg-monto">Monto total</label><div class="monto"><span>$</span><input id="cg-monto" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></div>
+            <div class="fila">
+              <label class="campo"><span class="label">Concepto</span><input id="cg-con" list="dl-lugares" maxlength="80" placeholder="Ej. Vuelos Aeroméxico" autocomplete="off"></label>
+              <label class="campo"><span class="label">Categoría</span><select id="cg-cat"></select></label>
+            </div>
+            <div class="fila">
+              <label class="campo"><span class="label">Fecha</span><input type="date" id="cg-fecha"></label>
+              <label class="campo"><span class="label">Gasto de</span><select id="cg-tipo"><option>Casa</option><option>Personal</option><option>Trabajo</option></select></label>
+            </div>
+            <div class="campo"><span class="label" id="cg-pagol">¿Quién lo pagó?</span><div class="chips" role="radiogroup" aria-labelledby="cg-pagol">
+              <label class="chip"><input type="radio" name="cg-pago" id="cg-pago-y" value="yo" checked><span>Yo</span></label>
+              <label class="chip"><input type="radio" name="cg-pago" id="cg-pago-o" value="otro"><span id="cg-pago-ol">El otro</span></label></div></div>
+            <label class="campo" id="cg-metbox"><span class="label">Forma de pago</span><select id="cg-met"></select></label>
+            <div class="campo"><span class="label" id="cg-divl">¿De quién es el gasto?</span><div class="chips" role="radiogroup" aria-labelledby="cg-divl">
+              <label class="chip"><input type="radio" name="cg-div" id="cg-div-t" value="todo" checked><span id="cg-div-tl">Todo del otro</span></label>
+              <label class="chip"><input type="radio" name="cg-div" id="cg-div-m" value="monto"><span id="cg-div-ml">Una parte</span></label>
+              <label class="chip"><input type="radio" name="cg-div" id="cg-div-h" value="mitad"><span>Mitad y mitad</span></label></div></div>
+            <label class="campo" id="cg-partebox" hidden><span class="label" id="cg-partel">¿Cuánto pone?</span><input id="cg-parte" inputmode="decimal" autocomplete="off"></label>
+            <p class="muted num" id="cg-res" style="margin:0"></p>
+            <div class="acciones"><button class="btn" type="submit" id="cg-guardar">Guardar gasto compartido</button><button class="btn sec" type="button" id="cg-cancelar" data-a="cancelCG" hidden>Cancelar</button><button class="btn peligro" type="button" id="cg-borrar" data-a="delCG" hidden>Eliminar</button></div>
+          </form>
+          <form id="cpForm" class="f" novalidate hidden>
+            <h2 id="cp-titulo" style="margin:0">Registrar un pago</h2>
+            <div class="chips" role="radiogroup" aria-label="Quién pagó a quién">
+              <label class="chip"><input type="radio" name="cp-dir" id="cp-dir-o" value="otro" checked><span id="cp-dir-ol">Me pagó</span></label>
+              <label class="chip"><input type="radio" name="cp-dir" id="cp-dir-y" value="yo"><span id="cp-dir-yl">Le pagué</span></label></div>
+            <div class="campo"><label class="label" for="cp-monto">Monto</label><div class="monto"><span>$</span><input id="cp-monto" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></div>
+            <div class="fila">
+              <label class="campo"><span class="label">Fecha</span><input type="date" id="cp-fecha"></label>
+              <label class="campo"><span class="label">Nota</span><input id="cp-nota" maxlength="100" placeholder="Ej. Transferencia vuelos" autocomplete="off"></label>
+            </div>
+            <p class="muted" style="margin:0">Un pago entre ustedes baja el saldo. No cuenta como gasto ni como ingreso.</p>
+            <div class="acciones"><button class="btn" type="submit" id="cp-guardar">Guardar pago</button><button class="btn sec" type="button" id="cp-cancelar" data-a="cancelCP" hidden>Cancelar</button><button class="btn peligro" type="button" id="cp-borrar" data-a="delCP" hidden>Eliminar</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="panel"><h2>Historial</h2><div id="s-hist"></div></div>
+    </div>
+  </section>
+
   <!-- AJUSTES -->
   <section id="v-ajustes" hidden>
     <div class="grid2">
@@ -437,6 +498,7 @@ nav.bottom button[aria-current="page"]{color:var(--green-d);background:var(--gre
   <button type="button" data-a="vista" data-v="gastos"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 11h18"/></svg>Gastos</button>
   <button type="button" data-a="vista" data-v="ingresos"><svg viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M4 19h16"/></svg>Ingresos</button>
   <button type="button" data-a="vista" data-v="calendario"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Pagos</button>
+  <button type="button" data-a="vista" data-v="compartidos"><svg viewBox="0 0 24 24"><path d="M7 7l-3 3 3 3M4 10h12M17 11l3 3-3 3M20 14H8"/></svg>Compartido</button>
   <button type="button" data-a="vista" data-v="proyectos"><svg viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V5h6v3"/></svg>Proyectos</button>
   <button type="button" data-a="vista" data-v="reporte"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reporte</button>
 </div></nav>
@@ -491,7 +553,7 @@ const setRadio=(n,v)=>document.querySelectorAll('input[name="'+n+'"]').forEach(x
 const agrupar=(a,k)=>{const o={};a.forEach(x=>{const c=typeof k==="function"?k(x):x[k];o[c]=(o[c]||0)+(+x.monto||0)});return Object.keys(o).map(c=>({k:c,v:o[c]})).sort((x,y)=>y.v-x.v)};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-const S={rango:null,mes:hoy().slice(0,7),vista:"gastos",sub:{gastos:"registrar",reporte:"mio",proyectos:"cot"},perfil:undefined,pv:0,pvHecho:-1,
+const S={rango:null,mes:hoy().slice(0,7),vista:"gastos",sub:{gastos:"registrar",reporte:"mio",proyectos:"cot",compartidos:"gasto"},perfil:undefined,pv:0,pvHecho:-1,gProp:[],comp:[],
   gastos:[],ingresos:[],ingRaw:[],evM:[],evC:[],cots:[],proys:[],res:[],edit:{},drill:null,drillJ:null,cot:null,proy:null,proyCargado:null};
 let db=null,auth=null,usuario=null,uid=null,U=null,authLista=false,subs={},timer=null;
 
@@ -526,7 +588,7 @@ const barra=(v,max,cls)=>'<div class="bar"><i class="'+(cls||"")+'" style="width
 function sub(k,q,fn){if(subs[k])subs[k]();subs[k]=q.onSnapshot(fn,e=>{if(e&&e.code==="permission-denied")aviso("Tu correo no tiene acceso a estos datos. Revisa que las reglas nuevas estén publicadas en Firebase.")})}
 const lista=s=>s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
 function subMes(){
-  sub("gastos",col("gastos").where("mes",">=",(m=>S.rango&&S.rango.de.slice(0,7)<m?S.rango.de.slice(0,7):m)(moverMes(S.mes,-5))).where("mes","<=",S.mes),s=>{S.gastos=lista(s);render()});
+  sub("gastos",col("gastos").where("mes",">=",(m=>S.rango&&S.rango.de.slice(0,7)<m?S.rango.de.slice(0,7):m)(moverMes(S.mes,-5))).where("mes","<=",S.mes),s=>{S.gProp=lista(s);mezclar();render()});
   sub("res",db.collection("resumenes").where("mes","==",S.mes),s=>{S.res=lista(s);render()});
 }
 const tc=()=>+P().tc>0?+P().tc:18.35;
@@ -536,10 +598,25 @@ const esUSD=i=>!!MON[i.moneda];
 const ext=i=>+(i.ext!=null?i.ext:i.usd)||0;
 const fExt=i=>i.moneda+" "+ext(i).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
 function normIng(){S.ingresos=S.ingRaw.map(i=>esUSD(i)&&i.estado==="por_cobrar"?Object.assign({},i,{monto:Math.round(ext(i)*tcDe(i.moneda)*100)/100}):i)}
+const yo=()=>P().nombre||"";
+const otro=()=>yo()==="Merlina"?"Daniel":"Merlina";
+const r2=n=>Math.round(n*100)/100;
+function divTexto(c){const np=c.pago===yo()?otro():yo(),parte=+((c.partes||{})[np])||0;
+  return c.div==="mitad"?"Mitad y mitad":parte>=c.monto?(np===yo()?"Todo lo pagas tú":"Todo lo paga "+np):(np===yo()?"Tú pones ":np+" pone ")+fmt(parte)}
+function mezclar(){
+  const me=yo(),sh=[];
+  if(me)S.comp.forEach(c=>{if(c.tipo!=="gasto")return;const mine=+((c.partes||{})[me])||0;if(!(mine>0))return;
+    sh.push({id:"c:"+c.id,comp:true,fecha:c.fecha,mes:c.mes,monto:mine,categoria:c.categoria,tipo:c.tipoG||"Casa",lugar:c.concepto,nota:mine<c.monto?"Compartido · total "+fmt(c.monto):"Compartido",metodo:c.pago===me?c.metodo:"Pagó "+c.pago,creado:c.creado||0})});
+  S.gastos=S.gProp.concat(sh);
+}
+function saldo(){const me=yo(),ot=otro();let n=0;
+  S.comp.forEach(c=>{const pt=c.partes||{};if(c.tipo==="gasto"){if(c.pago===me)n+=+pt[ot]||0;else if(c.pago===ot)n-=+pt[me]||0}else if(c.tipo==="pago"){if(c.de===ot)n-=+c.monto||0;else if(c.de===me)n+=+c.monto||0}});
+  return r2(n)}
 function iniciar(){
   U=db.doc("usuarios/"+uid);
   timer=setTimeout(()=>{if(S.perfil===undefined)aviso("Todavía no se puede conectar con tu libreta. Revisa tu internet.")},10000);
-  sub("perfil",U,s=>{if(s.exists)S.perfil=s.data();else if(!s.metadata.fromCache)S.perfil=null;if(S.perfil!==undefined){clearTimeout(timer);aviso("")}S.pv++;normIng();render()});
+  sub("perfil",U,s=>{if(s.exists)S.perfil=s.data();else if(!s.metadata.fromCache)S.perfil=null;if(S.perfil!==undefined){clearTimeout(timer);aviso("")}S.pv++;normIng();mezclar();render()});
+  sub("comp",db.collection("compartidos"),s=>{S.comp=lista(s);mezclar();render()});
   sub("ing",col("ingresos"),s=>{S.ingRaw=lista(s);normIng();render()});
   sub("evM",col("eventos"),s=>{S.evM=lista(s);render()});
   sub("evC",db.collection("eventos"),s=>{S.evC=lista(s).map(e=>Object.assign(e,{comp:true}));render()});
@@ -547,11 +624,11 @@ function iniciar(){
   sub("proys",col("proyectos"),s=>{S.proys=lista(s);render()});
   subMes();
 }
-function detener(){Object.keys(subs).forEach(k=>subs[k]());subs={};clearTimeout(timer);if(S.vista==="ajustes")S.vista="gastos";Object.assign(S,{rango:null,sub:{gastos:"registrar",reporte:"mio",proyectos:"cot"},drill:null,drillJ:null,ingRaw:[],perfil:undefined,gastos:[],ingresos:[],evM:[],evC:[],cots:[],proys:[],res:[],edit:{},cot:null,proy:null});aviso("")}
+function detener(){Object.keys(subs).forEach(k=>subs[k]());subs={};clearTimeout(timer);if(S.vista==="ajustes")S.vista="gastos";Object.assign(S,{rango:null,sub:{gastos:"registrar",reporte:"mio",proyectos:"cot",compartidos:"gasto"},drill:null,drillJ:null,ingRaw:[],gProp:[],comp:[],perfil:undefined,gastos:[],ingresos:[],evM:[],evC:[],cots:[],proys:[],res:[],edit:{},cot:null,proy:null});aviso("")}
 function guardarPerfil(c,msg){escribir(U.set(Object.assign({},P(),c)),msg)}
 
 /* ---------- render ---------- */
-const VISTAS=["cargando","login","quien","v-gastos","v-ingresos","v-calendario","v-reporte","v-proyectos","v-ajustes"];
+const VISTAS=["cargando","login","quien","v-gastos","v-ingresos","v-calendario","v-reporte","v-proyectos","v-compartidos","v-ajustes"];
 function ver(id,chrome){VISTAS.forEach(v=>{$(v).hidden=v!==id});$("nav").hidden=!chrome;$("ajBtn").hidden=!chrome;if(!chrome)$("rangoBox").hidden=true;$("mesNav").hidden=!chrome||["gastos","ingresos","calendario","reporte"].indexOf(S.vista)<0}
 function render(){
   if(!authLista)return ver("cargando");
@@ -616,7 +693,7 @@ function limsHTML(g,soloCon){
     return '<div class="linea"><b>'+esc(c)+'</b><span class="num '+(over?"bad":"")+'">'+fmt(v)+" <small>de "+fmt(l)+"</small></span>"+barra(v,l,over?"r":"")+'<small style="grid-column:1/-1" class="'+(over?"bad":"")+'">'+(over?"Te pasaste por "+fmt(v-l):"Te quedan "+fmt(l-v))+"</small></div>"}).join("");
 }
 R.gastos=()=>{
-  dlLugares();
+  dlLugares();etiquetasComp();
   const reg=S.sub.gastos==="registrar";$("g-registrar").hidden=!reg;$("g-movs").hidden=reg;
   const g=gm();
   if(reg){
@@ -636,8 +713,8 @@ R.gastos=()=>{
     $("m-lista").innerHTML=h+'<p class="muted num" style="margin:14px 0 0">'+l.length+(l.length===1?" gasto":" gastos")+" · "+fmt(sum(l))+"</p>";
   }
 };
-function limpiarG(){S.edit.gasto=null;["g-monto","g-lugar","g-nota"].forEach(i=>{$(i).value=""});$("g-fecha").value=hoy();$("g-titulo").textContent="Nuevo gasto";$("g-guardar").textContent="Guardar gasto";$("g-cancelar").hidden=$("g-borrar").hidden=true;reset($("g-borrar"))}
-function cargarG(id){const g=S.gastos.find(x=>x.id===id);if(!g)return;S.edit.gasto=id;S.vista="gastos";S.sub.gastos="registrar";
+function limpiarG(){S.edit.gasto=null;$("g-comp").checked=false;setRadio("g-div","todo");$("g-compbox").hidden=true;["g-monto","g-lugar","g-nota","g-parte"].forEach(i=>{$(i).value=""});$("g-fecha").value=hoy();$("g-titulo").textContent="Nuevo gasto";$("g-guardar").textContent="Guardar gasto";$("g-cancelar").hidden=$("g-borrar").hidden=true;reset($("g-borrar"))}
+function cargarG(id){if(String(id).indexOf("c:")===0)return abrirComp(id.slice(2));const g=S.gastos.find(x=>x.id===id);if(!g)return;S.edit.gasto=id;S.vista="gastos";S.sub.gastos="registrar";
   $("g-monto").value=g.monto;$("g-fecha").value=g.fecha;fill($("g-cat"),cats(),g.categoria);fill($("g-met"),metodos(),g.metodo);setRadio("g-tipo",TIPOS.includes(g.tipo)?g.tipo:"Casa");$("g-lugar").value=g.lugar||"";$("g-nota").value=g.nota||"";
   $("g-titulo").textContent="Editar gasto";$("g-guardar").textContent="Guardar cambios";$("g-cancelar").hidden=$("g-borrar").hidden=false;render();window.scrollTo(0,0)}
 function aplicarLugar(l,foco){$("g-lugar").value=l.nombre;fill($("g-cat"),cats(),l.categoria);setRadio("g-tipo",l.tipo);if(foco)$("g-monto").focus()}
@@ -645,6 +722,13 @@ $("gForm").addEventListener("submit",e=>{e.preventDefault();
   const d={monto:num($("g-monto").value),fecha:$("g-fecha").value,categoria:$("g-cat").value,tipo:radio("g-tipo")||"Casa",metodo:$("g-met").value,lugar:$("g-lugar").value.trim(),nota:$("g-nota").value.trim()};
   if(!(d.monto>0))return toast("Escribe un monto mayor a cero.");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha))return toast("Elige la fecha del gasto.");
+  if($("g-comp").checked){
+    const c=armarComp({py:true,monto:d.monto,concepto:d.lugar||d.nota,categoria:d.categoria,tipoG:d.tipo,fecha:d.fecha,metodo:d.metodo,div:radio("g-div"),parte:num($("g-parte").value)});
+    if(!c)return;c.creado=Date.now();const viejo=S.edit.gasto;
+    escribir(db.collection("compartidos").doc().set(c),otro()+" te debe "+fmt(c.partes[otro()])+" por este gasto",limpiarG);
+    if(viejo)col("gastos").doc(viejo).delete().catch(errEscritura);
+    return;
+  }
   d.mes=d.fecha.slice(0,7);const prev=S.gastos.find(x=>x.id===S.edit.gasto);d.creado=prev?prev.creado||Date.now():Date.now();
   const ref=S.edit.gasto?col("gastos").doc(S.edit.gasto):col("gastos").doc();
   if(d.lugar&&!lugares().some(x=>x.nombre.toLowerCase()===d.lugar.toLowerCase()))guardarPerfil({lugares:lugares().concat([{id:"l"+nid(),nombre:d.lugar,categoria:d.categoria,tipo:d.tipo,fav:false}])});
@@ -848,6 +932,66 @@ $("pgForm").addEventListener("submit",e=>{e.preventDefault();const p=proyAct();i
   const gs=(p.gastos||[]).filter(x=>x.id!==d.id).concat([d]);guardarProy(Object.assign({},p,{gastos:gs}),S.edit.pg?"Cambios guardados":"Gasto agregado al proyecto");limpiarPG();
 });
 
+/* ---------- compartidos ---------- */
+function etiquetasComp(){
+  const ot=otro(),py=radio("cg-pago")!=="otro",np=py?ot:"ti";
+  $("cg-pago-ol").textContent=ot;$("cg-metbox").hidden=!py;
+  $("cg-div-tl").textContent=py?"Todo lo paga "+ot:"Todo lo pago yo";
+  $("cg-div-ml").textContent=py?ot+" pone una parte":"Yo pongo una parte";
+  const dv=radio("cg-div");$("cg-partebox").hidden=dv!=="monto";$("cg-partel").textContent=py?"¿Cuánto pone "+ot+"?":"¿Cuánto pones tú?";
+  const t=num($("cg-monto").value),parte=dv==="todo"?t:dv==="mitad"?r2(t/2):num($("cg-parte").value);
+  $("cg-res").textContent=t>0&&parte>0?(py?ot+" te deberá "+fmt(parte)+". Tu parte del gasto: "+fmt(Math.max(0,t-parte))+".":"Le deberás a "+ot+" "+fmt(parte)+". Tu parte del gasto: "+fmt(parte)+"."):"";
+  $("cp-dir-ol").textContent=ot+" me pagó";$("cp-dir-yl").textContent="Yo le pagué a "+ot;
+  $("g-compl").textContent="Compartido con "+ot;$("g-compt").textContent="Lo pagaste tú. ¿De quién es el gasto?";
+  $("g-div-tl").textContent="Todo lo paga "+ot;$("g-div-ml").textContent=ot+" pone una parte";$("g-partel").textContent="¿Cuánto pone "+ot+"?";
+  $("g-compbox").hidden=!$("g-comp").checked;$("g-partebox").hidden=radio("g-div")!=="monto";
+}
+R.compartidos=()=>{
+  const g=S.sub.compartidos!=="pago";$("cgForm").hidden=!g;$("cpForm").hidden=g;
+  fill($("cg-cat"),cats());fill($("cg-met"),metodos());etiquetasComp();
+  const ot=otro(),n=saldo();
+  $("s-saldo").innerHTML='<div class="label">Saldo entre ustedes</div><div class="saldo'+(n>0?" ok":"")+'">'+(n>0.004?esc(ot)+" te debe "+fmt(n):n<-0.004?"Le debes a "+esc(ot)+" "+fmt(-n):"Están a mano")+'</div><p class="muted" style="margin:6px 0 12px">Se calcula con todos los gastos compartidos y los pagos que hayan registrado.</p>'+(Math.abs(n)>0.004?'<button class="btn chico" type="button" data-a="saldar">Registrar pago de '+fmt(Math.abs(n))+"</button>":"");
+  const l=S.comp.slice().sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:(b.creado||0)-(a.creado||0));
+  $("s-hist").innerHTML=l.length?l.map(c=>{if(c.tipo==="pago"){const yoPague=c.de===yo();return '<button type="button" class="row" data-a="editC" data-id="'+esc(c.id)+'"><span class="t">'+esc(yoPague?"Le pagaste a "+c.a:c.de+" te pagó")+'</span><span class="m ok">'+fmt(c.monto)+'</span><span class="s">'+esc([fCorta(c.fecha),"Pago entre ustedes",c.nota].filter(Boolean).join(" · "))+"</span></button>"}
+    return '<button type="button" class="row" data-a="editC" data-id="'+esc(c.id)+'"><span class="t">'+esc(c.concepto||c.categoria)+'</span><span class="m">'+fmt(c.monto)+'</span><span class="s">'+esc([fCorta(c.fecha),c.pago===yo()?"Pagaste tú":"Pagó "+c.pago,divTexto(c),c.categoria].filter(Boolean).join(" · "))+"</span></button>"}).join(""):vacio("Aún no hay gastos compartidos. Registra el primero con el formulario.");
+};
+function limpiarCG(){S.edit.cg=null;["cg-monto","cg-con","cg-parte"].forEach(i=>{$(i).value=""});$("cg-fecha").value=hoy();$("cg-tipo").value="Casa";setRadio("cg-pago","yo");setRadio("cg-div","todo");$("cg-titulo").textContent="Nuevo gasto compartido";$("cg-guardar").textContent="Guardar gasto compartido";$("cg-cancelar").hidden=$("cg-borrar").hidden=true;reset($("cg-borrar"))}
+function limpiarCP(){S.edit.cp=null;["cp-monto","cp-nota"].forEach(i=>{$(i).value=""});$("cp-fecha").value=hoy();setRadio("cp-dir","otro");$("cp-titulo").textContent="Registrar un pago";$("cp-guardar").textContent="Guardar pago";$("cp-cancelar").hidden=$("cp-borrar").hidden=true;reset($("cp-borrar"))}
+function abrirComp(id){const c=S.comp.find(x=>x.id===id);if(!c)return;S.vista="compartidos";
+  if(c.tipo==="pago"){S.sub.compartidos="pago";S.edit.cp=id;setRadio("cp-dir",c.de===yo()?"yo":"otro");$("cp-monto").value=c.monto;$("cp-fecha").value=c.fecha;$("cp-nota").value=c.nota||"";$("cp-titulo").textContent="Editar pago";$("cp-guardar").textContent="Guardar cambios";$("cp-cancelar").hidden=$("cp-borrar").hidden=false}
+  else{S.sub.compartidos="gasto";S.edit.cg=id;const py=c.pago===yo(),np=py?otro():yo();
+    $("cg-monto").value=c.monto;$("cg-con").value=c.concepto||"";fill($("cg-cat"),cats(),c.categoria);$("cg-fecha").value=c.fecha;$("cg-tipo").value=TIPOS.includes(c.tipoG)?c.tipoG:"Casa";
+    setRadio("cg-pago",py?"yo":"otro");fill($("cg-met"),metodos(),c.metodo||"Efectivo");setRadio("cg-div",c.div||"todo");$("cg-parte").value=c.div==="monto"?((c.partes||{})[np]||""):"";
+    $("cg-titulo").textContent="Editar gasto compartido";$("cg-guardar").textContent="Guardar cambios";$("cg-cancelar").hidden=$("cg-borrar").hidden=false}
+  render();window.scrollTo(0,0)}
+function armarComp(o){
+  const me=yo(),ot=otro(),payer=o.py?me:ot,np=o.py?ot:me;
+  if(!(o.monto>0)){toast("Escribe un monto mayor a cero.");return null}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(o.fecha)){toast("Elige la fecha.");return null}
+  const parte=o.div==="todo"?o.monto:o.div==="mitad"?r2(o.monto/2):o.parte;
+  if(!(parte>0)){toast("Escribe cuánto pone "+(np===me?"tú":np)+".");return null}
+  if(parte>o.monto){toast("La parte no puede ser mayor que el total.");return null}
+  const partes={};partes[payer]=r2(o.monto-parte);partes[np]=r2(parte);
+  return {tipo:"gasto",pago:payer,monto:o.monto,concepto:o.concepto,categoria:o.categoria,tipoG:o.tipoG,fecha:o.fecha,mes:o.fecha.slice(0,7),metodo:o.py?o.metodo:"",div:o.div,partes,por:me,editado:Date.now()};
+}
+$("cgForm").addEventListener("submit",e=>{e.preventDefault();
+  const d=armarComp({py:radio("cg-pago")!=="otro",monto:num($("cg-monto").value),concepto:$("cg-con").value.trim(),categoria:$("cg-cat").value,tipoG:$("cg-tipo").value,fecha:$("cg-fecha").value,metodo:$("cg-met").value,div:radio("cg-div"),parte:num($("cg-parte").value)});
+  if(!d)return;const prev=S.comp.find(x=>x.id===S.edit.cg);d.creado=prev?prev.creado||Date.now():Date.now();
+  const ref=S.edit.cg?db.collection("compartidos").doc(S.edit.cg):db.collection("compartidos").doc();
+  escribir(ref.set(d),S.edit.cg?"Cambios guardados":"Gasto compartido guardado",limpiarCG);render();
+});
+$("cpForm").addEventListener("submit",e=>{e.preventDefault();
+  const m=num($("cp-monto").value),f=$("cp-fecha").value,yoPago=radio("cp-dir")==="yo";
+  if(!(m>0))return toast("Escribe un monto mayor a cero.");if(!/^\d{4}-\d{2}-\d{2}$/.test(f))return toast("Elige la fecha.");
+  const prev=S.comp.find(x=>x.id===S.edit.cp);
+  const d={tipo:"pago",de:yoPago?yo():otro(),a:yoPago?otro():yo(),monto:m,fecha:f,mes:f.slice(0,7),nota:$("cp-nota").value.trim(),por:yo(),creado:prev?prev.creado||Date.now():Date.now(),editado:Date.now()};
+  const ref=S.edit.cp?db.collection("compartidos").doc(S.edit.cp):db.collection("compartidos").doc();
+  escribir(ref.set(d),S.edit.cp?"Cambios guardados":"Pago registrado",limpiarCP);render();
+});
+["cg-monto","cg-parte"].forEach(i=>$(i).addEventListener("input",etiquetasComp));
+document.querySelectorAll('input[name="cg-pago"],input[name="cg-div"],input[name="g-div"]').forEach(r=>r.addEventListener("change",etiquetasComp));
+$("g-comp").addEventListener("change",etiquetasComp);
+
 /* ---------- ajustes ---------- */
 R.ajustes=()=>{
   $("a-tarjetas").innerHTML=tarjetas().length?tarjetas().map((t,i)=>'<span class="tag">'+esc(t.banco+" "+t.tipo)+'<button type="button" class="x" data-a="delT" data-i="'+i+'" aria-label="Quitar">×</button></span>').join(""):'<span class="muted">Sin tarjetas.</span>';
@@ -882,6 +1026,11 @@ const A={
   rangoQuitar:()=>{S.rango=null;$("rangoBox").hidden=true;S.drill=null;subMes();render()},
   soy:b=>{const n=b.dataset.n,s=SEMILLA[n]||{tarjetas:[],limites:{}};escribir(U.set({nombre:n,categorias:DEF_CATS,lugares:DEF_LUGARES,tarjetas:s.tarjetas,limites:s.limites}))},
   fav:b=>{const l=lugares().find(x=>x.id===b.dataset.id);if(l)aplicarLugar(l,true)},
+  editC:b=>abrirComp(b.dataset.id),
+  cancelCG:()=>{limpiarCG();render()},cancelCP:()=>{limpiarCP();render()},
+  delCG:b=>{if(!confirma(b,"Sí, eliminar"))return;escribir(db.collection("compartidos").doc(S.edit.cg).delete(),"Gasto compartido eliminado",limpiarCG);render()},
+  delCP:b=>{if(!confirma(b,"Sí, eliminar"))return;escribir(db.collection("compartidos").doc(S.edit.cp).delete(),"Pago eliminado",limpiarCP);render()},
+  saldar:()=>{const n=saldo();limpiarCP();S.sub.compartidos="pago";setRadio("cp-dir",n>0?"otro":"yo");$("cp-monto").value=Math.abs(n);render();$("cp-monto").focus()},
   editG:b=>cargarG(b.dataset.id),cancelG:()=>{limpiarG();render()},
   delG:b=>{if(!confirma(b,"Sí, eliminar"))return;escribir(col("gastos").doc(S.edit.gasto).delete(),"Gasto eliminado",limpiarG)},
   editI:b=>{const i=S.ingresos.find(x=>x.id===b.dataset.id);if(i)cargarI(i)},cancelI:()=>{limpiarI();render()},
@@ -925,7 +1074,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&
 
 /* ---------- arranque ---------- */
 const v0=leer("vista");if(v0&&R[v0]&&v0!=="ajustes")S.vista=v0;
-["g-fecha","i-fecha","e-fecha","pg-fecha"].forEach(i=>{$(i).value=hoy()});
+["g-fecha","i-fecha","e-fecha","pg-fecha","cg-fecha","cp-fecha"].forEach(i=>{$(i).value=hoy()});
 render();
 if(typeof firebase==="undefined"){$("cargando").innerHTML='<h2>Sin conexión</h2><p class="muted">No se pudo cargar la app. Revisa tu internet y vuelve a abrirla.</p>'}
 else{
